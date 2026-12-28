@@ -68,8 +68,10 @@ def check(path):
     for tag in ("script", "form", "iframe"):
         if tag in p.tags:
             errors.append(f"<{tag}> not allowed")
-    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text):
-        errors.append("email address found")
+    # The privacy address is on the page on purpose; any other address is a mistake.
+    emails = set(re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", text)) - {"privacy@civicnews.au"}
+    if emails:
+        errors.append(f"email address found: {', '.join(sorted(emails))}")
     if "civic ink" in text.lower():
         errors.append('"Civic Ink" must not appear')
     if "Civic News" not in p.title:
